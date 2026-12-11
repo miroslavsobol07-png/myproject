@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lab 7 — Między stronami — katalog książek</title>
+    <link rel="stylesheet" href="{% static 'Lab_7/style.css' %}">
+    <script src="{% static 'Lab_7/app.js' %}" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{% url 'Lab_7:index' %}">Między stronami</a>
+        <a href="/admin/">Panel administratora</a>
+    </header>
+    <main>
+        <section class="intro">
+            <h1>Laboratorium 7 - bezpieczeństwo Django</h1>
+        </section>
+        <section class="new-book">
+            <h2>Dodaj książkę</h2>
+            <form id="book-form" action="{% url 'Lab_7:add_book' %}" method="post">
+                {% csrf_token %}
+                <div class="form-fields">
+                    {% for field in form %}
+                    <div class="form-field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="submit">Dodaj</button>
+            </form>
+            <p id="form-message" role="status" aria-live="polite"></p>
+        </section>
+        <section aria-label="Książki">
+            <div class="toolbar">
+                <form id="filters" class="controls">
+                    <label for="available">Dostępność
+                        <select id="available">
+                            <option value="">Wszystkie książki</option>
+                            <option value="true">Dostępne</option>
+                            <option value="false">Wypożyczone</option>
+                        </select>
+                    </label>
+                    <label for="genre">Gatunek
+                        <select id="genre">
+                            <option value="">Wszystkie gatunki</option>
+                            {% for genre in genres %}<option value="{{ genre }}">{{ genre }}</option>{% endfor %}
+                        </select>
+                    </label>
+                    <label for="min-rating">Ocena
+                        <select id="min-rating">
+                            <option value="">Wszystkie oceny</option>
+                            <option value="5">5 / 5</option>
+                            <option value="4">Od 4 / 5</option>
+                            <option value="3">Od 3 / 5</option>
+                            <option value="2">Od 2 / 5</option>
+                            <option value="1">Od 1 / 5</option>
+                        </select>
+                    </label>
+                    <label for="sort">Sortowanie
+                        <select id="sort">
+                            <option value="title">Tytuł A–Z</option>
+                            <option value="-rating">Najwyżej oceniane</option>
+                            <option value="-added_on">Ostatnio dodane</option>
+                        </select>
+                    </label>
+                    <button id="load" type="submit" data-url="{% url 'Lab_7:books_api' %}">Wczytaj dane</button>
+                </form>
+            </div>
+            <div class="results-bar">
+                <p id="status" role="status" aria-live="polite">Ładowanie książek…</p>
+                <a id="json-link" href="{% url 'Lab_7:books_api' %}" target="_blank" rel="noopener">Dane JSON</a>
+            </div>
+            <noscript>Włącz JavaScript, aby korzystać z filtrów. Dane możesz odczytać przez link JSON.</noscript>
+            <div id="books" class="books" aria-busy="false"></div>
+        </section>
+        <section class="new-book">
+            <h2>SOP: żądanie same-origin</h2>
+            <button id="check-cors" data-url="{% url 'Lab_7:cors_test' %}">Sprawdź API</button>
+            <pre id="cors-result" role="status">Kliknij przycisk.</pre>
+        </section>
+        <section class="new-book">
+            <h2>XSS: dane w szablonie Django</h2>
+            {% for book in books %}
+            <article><h3>{{ book.title }}</h3><p>{{ book.description }}</p></article>
+            {% empty %}<p>Brak książek.</p>{% endfor %}
+        </section>
+    </main>
+</body>
+</html>

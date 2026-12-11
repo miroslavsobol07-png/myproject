@@ -50,4 +50,11 @@ def laboratory_urls(level):
             path('lab6/', include('lab6.urls', namespace='lab6')),
             path('Lab_6/', include('lab6.urls')),
         ] + routes
+    if level >= 7:
+        from lab7 import views as seventh
+        routes = [
+            path('', seventh.index, name='lab7_home'),
+            path('lab7/', include('lab7.urls', namespace='lab7')),
+            path('Lab_7/', include('lab7.urls')),
+        ] + routes
     return routes

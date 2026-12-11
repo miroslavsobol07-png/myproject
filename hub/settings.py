@@ -18,10 +18,10 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # foldery aplikacji
-for number in range(1, 7):
+for number in range(1, 8):
     sys.path.insert(0, str(BASE_DIR / f'lab{number}'))
 
-LAB_LEVEL = 6
+LAB_LEVEL = 7
 
 
 # quick-start development settings - unsuitable for production
@@ -41,7 +41,6 @@ ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'pi26msobol.pythonanywhere.com']
 # application definition
 
 INSTALLED_APPS = [
-    'corsheaders',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -51,7 +50,6 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -62,7 +60,7 @@ MIDDLEWARE = [
 ]
 
 DJANGO_APPS = INSTALLED_APPS.copy()
-INSTALLED_APPS += [f'lab{i}.apps.Lab{i}Config' for i in range(1, 7)]
+INSTALLED_APPS += [f'lab{i}.apps.Lab{i}Config' for i in range(1, 8)]
 
 ROOT_URLCONF = 'hub.urls'
 
@@ -133,8 +131,6 @@ USE_TZ = True
 STATIC_URL = '/static/'
 # appdirectoriesfinder odczytuje static z zainstalowanych aplikacji
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
@@ -143,12 +139,10 @@ CSRF_COOKIE_SECURE = not DEBUG
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Dostęp z drugiego portu włączamy tylko na czas lokalnej demonstracji.
-CORS_ALLOWED_ORIGINS = []
-if DEBUG and os.environ.get('DJANGO_CORS_DEMO') == '1':
-    CORS_ALLOWED_ORIGINS = ['http://127.0.0.1:5500']
-CORS_URLS_REGEX = r'^/api/cors-test/$'
-CORS_ALLOW_METHODS = ['GET', 'OPTIONS']
-
-# Wyszukiwanie testów we wszystkich zagnieżdżonych laboratoriach.
 TEST_RUNNER = 'hub.test_runner.LaboratoryTestRunner'
+
+if os.environ.get('DJANGO_SETTINGS_MODULE') == 'hub.settings':
+    from lab7.security import *
+
+    INSTALLED_APPS = ['corsheaders'] + INSTALLED_APPS
+    MIDDLEWARE = ['corsheaders.middleware.CorsMiddleware'] + MIDDLEWARE
