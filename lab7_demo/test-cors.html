@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 7 - test CORS</title>
+<style>body{font:20px system-ui;max-width:920px;margin:50px auto;padding:20px;color:#163044}h1{color:#086a80}button{font:inherit;padding:12px 24px}pre{white-space:pre-wrap;background:#eef4f7;padding:24px;border:1px solid #b9c9d2}</style></head>
+<body><h1>Laboratorium 7 - test cross-origin</h1>
+<p>Frontend: <strong id="origin"></strong></p><p>API: http://127.0.0.1:8000/api/cors-test/</p>
+<button id="check">Sprawdź CORS</button><pre id="result">Kliknij przycisk i sprawdź Console oraz Network.</pre>
+<script>
+document.querySelector('#origin').textContent = location.origin;
+document.querySelector('#check').onclick = async () => {
+    try {
+        const response = await fetch('http://127.0.0.1:8000/api/cors-test/');
+        const data = await response.json();
+        document.querySelector('#result').textContent =
+            'HTTP ' + response.status + '\n' + JSON.stringify(data, null, 2);
+        console.log('CORS: odczyt dozwolony, HTTP', response.status, data);
+    } catch (error) {
+        document.querySelector('#result').textContent = 'Błąd odczytu odpowiedzi: ' + error;
+        console.error('CORS: przeglądarka nie udostępniła odpowiedzi.', error);
+    }
+};
+</script></body></html>

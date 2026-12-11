@@ -41,6 +41,7 @@ ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'pi26msobol.pythonanywhere.com']
 # application definition
 
 INSTALLED_APPS = [
+    'corsheaders',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -50,6 +51,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -89,7 +91,7 @@ CSRF_FAILURE_VIEW = 'lab3.views.csrf_failure'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('DJANGO_DB_PATH', BASE_DIR / 'db.sqlite3'),
     }
 }
 
@@ -131,6 +133,8 @@ USE_TZ = True
 STATIC_URL = '/static/'
 # appdirectoriesfinder odczytuje static z zainstalowanych aplikacji
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
@@ -138,3 +142,13 @@ CSRF_COOKIE_SECURE = not DEBUG
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Dostęp z drugiego portu włączamy tylko na czas lokalnej demonstracji.
+CORS_ALLOWED_ORIGINS = []
+if DEBUG and os.environ.get('DJANGO_CORS_DEMO') == '1':
+    CORS_ALLOWED_ORIGINS = ['http://127.0.0.1:5500']
+CORS_URLS_REGEX = r'^/api/cors-test/$'
+CORS_ALLOW_METHODS = ['GET', 'OPTIONS']
+
+# Wyszukiwanie testów we wszystkich zagnieżdżonych laboratoriach.
+TEST_RUNNER = 'hub.test_runner.LaboratoryTestRunner'

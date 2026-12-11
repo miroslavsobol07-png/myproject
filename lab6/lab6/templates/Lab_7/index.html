@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorium 7 - bezpieczeństwo Django</title>
+<style>body{font:18px system-ui;max-width:1000px;margin:40px auto;padding:0 24px;color:#163044}article,section{border:1px solid #b9c9d2;padding:20px;margin:20px 0;border-radius:8px}h1{color:#086a80}pre{white-space:pre-wrap}button{padding:10px 20px;font:inherit}a{color:#086a80}</style>
+</head>
+<body>
+<h1>Laboratorium 7 - bezpieczeństwo Django</h1>
+<p><a href="/lab6/">Katalog i formularz z laboratorium 6</a> | <a href="/admin/">Logowanie administratora</a></p>
+<section><h2>SOP: żądanie same-origin</h2>
+<p>Strona i API korzystają z tego samego schematu, hosta i portu.</p>
+<button id="check">Sprawdź API</button><pre id="result">Kliknij przycisk.</pre></section>
+<h2>XSS: dane z bazy w Django Templates</h2>
+<p>Tytuł i opis są wyświetlane z domyślnym automatycznym escaping.</p>
+{% for book in books %}<article><h3>{{ book.title }}</h3><p>{{ book.description }}</p></article>{% empty %}<p>Brak książek.</p>{% endfor %}
+<script>
+document.querySelector('#check').onclick = async () => {
+    try {
+        const response = await fetch('/api/cors-test/');
+        const data = await response.json();
+        document.querySelector('#result').textContent =
+            'HTTP ' + response.status + '\n' + JSON.stringify(data, null, 2);
+    } catch (error) {
+        document.querySelector('#result').textContent = 'Błąd odczytu: ' + error;
+    }
+};
+</script>
+</body></html>
